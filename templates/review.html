@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block nav %}<a href="/">All documents</a><a href="#export">Export</a>{% endblock %}
+{% block body %}
+<style>[hidden]{display:none!important}.preview{position:sticky;top:12px}.paper{position:relative;margin:auto;max-width:calc(65vh * {{page.width}} / {{page.height}});border:1px solid var(--line)}.paper img{display:block;width:100%;height:auto}#highlight{position:absolute;display:none;outline:2px solid #b25800;background:#ffbd432e;pointer-events:none}.block:focus-within{border-color:var(--a)}.block textarea{font-size:17px}.block button{padding:6px 12px}.block .two label{margin-bottom:6px}.block{padding:18px}progress{width:100%;accent-color:var(--a)}@media(max-width:760px){.preview{position:static}}</style>
+<div class="between"><div><div class="eyebrow">Revision {{doc.revision}} &nbsp; / &nbsp; Page {{n}} of {{doc.pages|length}}</div><h1 style="font-size:29px">{{doc.title}}</h1></div>
+<div>{% if request.args.saved %}<span class="tag" role="status">Saved</span>{% endif %} <b>{{q.reviewed}} of {{q.total}} blocks reviewed</b><progress aria-label="Review progress" value="{{q.reviewed}}" max="{{q.total}}"></progress></div></div>
+<div class="two">
+<aside class="preview card"><div class="between"><h2>Original page</h2><div class="row">{% if n>1 %}<a href="/review/{{doc.id}}/{{n-1}}">← Previous</a>{% endif %}{% if n<doc.pages|length %}<a href="/review/{{doc.id}}/{{n+1}}">Next →</a>{% endif %}<span class="tag">{{page.kind}}</span></div></div>
+<div class="paper"><img src="/image/{{doc.id}}/{{n}}" alt="Source page {{n}}. Text is available in the reading order editor."><div id="highlight"></div></div>
+<details><summary>Source checks &amp; editing guide</summary><p>Language metadata · {{doc.language or 'Missing'}}<br>Tag tree · {{'Present' if doc.tag_tree else 'Missing'}}<br>Fonts without ToUnicode · {{page.missing_maps}}</p><p>Use one item per line for lists. Separate table columns with | and use the first row for column headings. Describe an image in words. Mark purely decorative content to skip it.</p><code>{{doc.source_sha256}}</code></details></aside>
+<div><form method="post" id="editor"><input name="revision" type="hidden" value="{{doc.revision}}">
+<div class="between"><h2>Reading order</h2><button name="action" value="save">Save page</button></div>
+<p>Use ↑ and ↓ or drag a block. Start the document with one heading. Check the text against the page before approval.</p>
+<div id="blocks">{% for b in doc.blocks if b.page==n %}<article class="card block" draggable="true" data-box="{{b.bbox|join(',')}}" id="{{'last' if loop.last else b.id}}">
+<input name="order" type="hidden" value="{{b.id}}">
+<div class="between"><span class="eyebrow">⠿ &nbsp; {{b.id}} · {{b.source_method}} {{b.confidence if b.confidence is not none else ''}}</span><div class="row"><button type="button" data-move="-1" class="secondary" aria-label="Move {{b.id}} up">↑</button><button type="button" data-move="1" class="secondary" aria-label="Move {{b.id}} down">↓</button></div></div>
+{% if b.flags %}<p class="notice">{{b.flags|join(' · ')}}</p>{% endif %}
+<div class="two"><label>Role<select name="role_{{b.id}}">{% for code,label in roles.items() %}<option value="{{code}}" {{'selected' if b.kind==code}}>{{label}}</option>{% endfor %}</select></label>
+<label>Language<select name="lang_{{b.id}}">{% for code,label in langs.items() %}<option value="{{code}}" {{'selected' if b.language==code}}>{{label}}</option>{% endfor %}</select></label></div>
+<label>Reviewed text<textarea lang="{{b.language}}" name="text_{{b.id}}" rows="2">{{b.reviewed_text}}</textarea></label>
+<label class="href">Link destination<input name="href_{{b.id}}" value="{{b.href}}" placeholder="https://"></label>
+<details><summary>Raw extraction</summary><p lang="{{b.language}}">{{b.raw_text or 'No text detected'}}</p></details><hr>
+<label style="margin-bottom:0"><input type="checkbox" name="check_{{b.id}}" {{'checked' if b.status=='reviewed'}}> I checked this block against the original</label></article>{% endfor %}</div>
+<div class="card"><label><input type="checkbox" name="order_ok" {{'checked' if n in doc.confirmed_pages}}> I verified the order and coverage of page {{n}}</label><div class="row"><button name="action" value="save">Save review</button><button name="action" value="add" class="secondary">+ Add block</button></div><p role="status" id="status"></p></div></form>
+<form method="post" class="card" id="export"><input name="revision" type="hidden" value="{{doc.revision}}"><h2>Export saved revision</h2>
+{% if not q.ready %}<p class="notice">{{q.pending|length}} blocks pending · {{q.order_pending|length}} page orders pending · Heading check {{q.checks.heading_structure}}</p>{% endif %}
+{% if q.possible_personal_data %}<p class="notice">Possible personal data in {{q.possible_personal_data|join(', ')}}</p>{% endif %}
+<p>Each ZIP includes HTML and two QA reports. Review manually for personal details. Automated checks can miss sensitive data.</p>
+<label><input type="checkbox" name="privacy"> I reviewed this alternative and checked it for sensitive content.</label>
+<div class="row"><button name="action" value="approved" {{'disabled' if not q.ready}}>Approve &amp; export</button><button class="secondary" name="action" value="draft">Draft ZIP</button></div><hr>
+<a href="/model/{{doc.id}}">Private review JSON</a><p>Includes raw text and edit history. Keep private.</p></form></div></div>
+<script src="/static/editor.js"></script>{% endblock %}

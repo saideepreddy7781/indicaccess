@@ -1,0 +1,12 @@
+[project]
+name = "indicaccess"
+version = "0.1.0"
+requires-python = ">=3.11,<3.15"
+license = "Apache-2.0"
+dependencies = ["flask>=3.1","pypdf>=6","pypdfium2>=5","pillow>=11","jsonschema>=4.22","psutil>=6"]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.ruff]
+line-length = 100

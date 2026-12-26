@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en" style="--a:{{ accent }}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{product}}</title>
+<link rel="stylesheet" href="/static/style.css"><link rel="icon" href="data:,"></head>
+<body><header><nav><a class="brand" href="/"><span class="mark">{{mark}}</span>{{product}}</a>
+{% block nav %}{% endblock %}<span class="online">Local workspace</span></nav></header>
+<main>{% block body %}{% endblock %}</main>
+<footer>{{product}} &nbsp; / &nbsp; 0.1.0 preview &nbsp; · &nbsp; Apache 2.0</footer></body></html>

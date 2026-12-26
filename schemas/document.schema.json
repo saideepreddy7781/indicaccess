@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "source_sha256",
+    "pages",
+    "blocks",
+    "events",
+    "revision"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "source_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "pages": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 30
+    },
+    "blocks": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "page",
+          "bbox",
+          "source_method",
+          "raw_text",
+          "reviewed_text",
+          "language",
+          "status",
+          "kind",
+          "reading_order"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+$"
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "bbox": {
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          },
+          "language": {
+            "enum": [
+              "te",
+              "hi",
+              "en"
+            ]
+          },
+          "source_method": {
+            "enum": [
+              "manual",
+              "ocr",
+              "pdf"
+            ]
+          },
+          "kind": {
+            "enum": [
+              "paragraph",
+              "heading",
+              "subheading",
+              "image",
+              "list",
+              "table",
+              "link",
+              "artifact"
+            ]
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "reviewed"
+            ]
+          },
+          "raw_text": {
+            "type": "string"
+          },
+          "reviewed_text": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
